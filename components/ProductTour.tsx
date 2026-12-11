@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { withBasePath } from "@/lib/base-path";
 import {
   ArrowLeft,
   ArrowRight,
@@ -30,6 +31,8 @@ const translations = {
     skip: "Tour überspringen",
     step: "Schritt",
     of: "von",
+    language: "Sprache der Tour",
+    finish: "Fertig",
     slides: [
       { label: "Buchen", title: "Passendes Fahrzeug buchen", body: "Fahrzeug auswählen, Fahrer und Zeitraum eintragen und die Buchung bestätigen." },
       { label: "Outlook", title: "Termine mit Outlook abgleichen", body: "Mit Microsoft angemeldet, werden Buchungen direkt im Outlook-Kalender angelegt. Ohne Microsoft-Verbindung bleibt die Buchung in der App." },
@@ -71,6 +74,8 @@ const translations = {
     skip: "Salta la visita",
     step: "Passaggio",
     of: "di",
+    language: "Lingua del tour",
+    finish: "Fine",
     slides: [
       { label: "Prenotazioni", title: "Prenota il veicolo giusto", body: "Scegli il veicolo, inserisci conducente e periodo, poi conferma la prenotazione." },
       { label: "Outlook", title: "Sincronizza con Outlook", body: "Con l'accesso Microsoft, le prenotazioni vengono aggiunte al calendario Outlook. Senza connessione Microsoft, restano nell'app." },
@@ -194,14 +199,15 @@ function TourVisual({ step, lang }: { step: number; lang: "de" | "it" }) {
   return (
     <div className="flex min-h-[290px] items-center justify-center overflow-hidden rounded-md border border-slate-200 bg-slate-50 sm:min-h-[340px]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img key={step} src={`/tour/step-${step + 1}.png`} alt={translations[lang].slides[step].title} onError={() => setFailed((current) => ({ ...current, [step]: true }))} className="max-h-[420px] w-full object-contain" />
+      <img key={step} src={withBasePath(`/tour/step-${step + 1}.png`)} alt={translations[lang].slides[step].title} onError={() => setFailed((current) => ({ ...current, [step]: true }))} className="max-h-[420px] w-full object-contain" />
     </div>
   );
 }
 
 export default function ProductTour({ lang: forcedLang }: { lang?: "de" | "it" } = {}) {
   const pathname = usePathname();
-  const lang = forcedLang ?? (pathname.split("/")[1] === "de" ? "de" : "it");
+  const [selectedLang, setSelectedLang] = useState<"de" | "it" | null>(null);
+  const lang = selectedLang ?? forcedLang ?? (pathname.split("/")[1] === "de" ? "de" : "it");
   const t = translations[lang];
   const [isOpen, setIsOpen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -218,6 +224,7 @@ export default function ProductTour({ lang: forcedLang }: { lang?: "de" | "it" }
   }, [isOpen, isPlaying, slides.length, step]);
 
   function openTour() {
+    setSelectedLang(null);
     setStep(0);
     setIsPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     setIsOpen(true);
@@ -226,6 +233,7 @@ export default function ProductTour({ lang: forcedLang }: { lang?: "de" | "it" }
   function closeTour() {
     setIsOpen(false);
     setIsPlaying(false);
+    setSelectedLang(null);
   }
 
   useEffect(() => {
@@ -249,7 +257,16 @@ export default function ProductTour({ lang: forcedLang }: { lang?: "de" | "it" }
           <section role="dialog" aria-modal="true" aria-labelledby="product-tour-title" className="product-tour-panel max-h-[calc(100dvh-24px)] w-full max-w-5xl overflow-y-auto rounded-md border border-slate-200 bg-white shadow-2xl sm:max-h-[calc(100dvh-48px)]">
             <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-7">
               <div><p className="text-xs font-semibold uppercase text-emerald-700">Autopark · {t.step} {step + 1} {t.of} {slides.length}</p><h2 id="product-tour-title" className="mt-1 text-xl font-semibold text-slate-950 sm:text-2xl">{t.title}</h2><p className="mt-1 text-sm text-slate-600">{t.intro}</p></div>
-              <button onClick={closeTour} aria-label={t.close} title={t.close} className="rounded p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"><X className="h-5 w-5" /></button>
+              <div className="flex items-center gap-2">
+                <div role="group" aria-label={t.language} className="flex rounded border border-slate-300 text-xs font-semibold">
+                  {(["it", "de"] as const).map((code) => (
+                    <button key={code} type="button" onClick={() => setSelectedLang(code)} aria-pressed={lang === code} className={`px-2.5 py-2 ${lang === code ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-50"}`}>
+                      {code.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
+                <button onClick={closeTour} aria-label={t.close} title={t.close} className="rounded p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"><X className="h-5 w-5" /></button>
+              </div>
             </header>
 
             <div className="grid md:grid-cols-[minmax(0,1fr)_300px]">
@@ -269,7 +286,7 @@ export default function ProductTour({ lang: forcedLang }: { lang?: "de" | "it" }
                   <div className="flex gap-2">
                     <button onClick={() => setIsPlaying(!isPlaying)} aria-label={isPlaying ? t.pause : t.play} title={isPlaying ? t.pause : t.play} className="rounded border border-slate-300 p-2 text-slate-700 hover:bg-slate-50">{isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}</button>
                     {step === slides.length - 1 ? (
-                      <button onClick={closeTour} className="rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700">{lang === "de" ? "Fertig" : "Fine"}</button>
+                      <button onClick={closeTour} className="rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700">{t.finish}</button>
                     ) : (
                       <button onClick={() => { setStep(step + 1); setIsPlaying(false); }} aria-label={t.next} title={t.next} className="rounded bg-slate-900 p-2 text-white hover:bg-slate-700"><ArrowRight className="h-4 w-4" /></button>
                     )}

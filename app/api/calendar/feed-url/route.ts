@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
+import { withBasePath } from "@/lib/base-path";
 
 export async function GET(req: NextRequest) {
   const sessionToken = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
@@ -12,7 +13,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Kalender-Feed ist nicht konfiguriert." }, { status: 503 });
   }
 
-  const feedUrl = new URL("/api/calendar/feed", process.env.NEXTAUTH_URL || req.nextUrl.origin);
+  const feedUrl = new URL(withBasePath("/api/calendar/feed"), process.env.NEXTAUTH_URL || req.nextUrl.origin);
   feedUrl.searchParams.set("token", feedToken);
   return NextResponse.json(
     { url: feedUrl.toString() },

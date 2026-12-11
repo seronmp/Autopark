@@ -4,16 +4,16 @@ import Link from "next/link";
 import { signIn, signOut } from "next-auth/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { withBasePath } from "@/lib/base-path";
 
-export default function AuthControl() {
+export default function AuthControl({ lang }: { lang: "de" | "it" }) {
   const router = useRouter();
   const pathname = usePathname();
-  const lang = pathname.split("/")[1] === "de" ? "de" : "it";
   const [email, setEmail] = useState<string | null>(null);
   const [authProvider, setAuthProvider] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/auth/session")
+    fetch(withBasePath("/api/auth/session"))
       .then((response) => response.json())
       .then((session) => {
         setEmail(session.user?.email || null);
@@ -39,7 +39,7 @@ export default function AuthControl() {
         </span>
       ) : (
         <button
-          onClick={() => void signIn("azure-ad", { callbackUrl: pathname === "/login" ? "/de/reservations" : pathname })}
+          onClick={() => void signIn("azure-ad", { callbackUrl: withBasePath(pathname === "/login" ? "/de/reservations" : pathname) })}
           className="rounded-md border border-blue-300 px-3 py-2 text-sm font-medium text-blue-800 hover:bg-blue-50"
         >
           {lang === "de" ? "Mit Microsoft anmelden" : "Accedi con Microsoft"}

@@ -1,8 +1,9 @@
 import "./globals.css";
-import React from "react";
+import React, { Suspense } from "react";
 import SidebarNavigation from "@/components/SidebarNavigation";
 import WorkspaceHeader from "@/components/WorkspaceHeader";
 import WorkspaceStatus from "@/components/WorkspaceStatus";
+import AuthProvider from "@/components/AuthProvider";
 import { Car } from "lucide-react";
 
 export const metadata = {
@@ -18,6 +19,7 @@ export default function RootLayout({
   return (
     <html lang="it">
       <body className="bg-slate-50 text-slate-900 min-h-screen flex antialiased">
+        <AuthProvider>
         {/* SIDEBAR LATERALE FISSA */}
         <aside className="w-64 bg-slate-900 text-white flex flex-col justify-between hidden md:flex border-r border-slate-800">
           <div>
@@ -32,10 +34,10 @@ export default function RootLayout({
               </div>
             </div>
 
-            <SidebarNavigation />
+            <Suspense><SidebarNavigation /></Suspense>
           </div>
 
-          <WorkspaceStatus />
+          <Suspense><WorkspaceStatus /></Suspense>
         </aside>
 
         {/* AREA PRINCIPALE (HEADER + CONTENUTO PAGINA) */}
@@ -48,6 +50,7 @@ export default function RootLayout({
             {children}
           </main>
         </div>
+        </AuthProvider>
       </body>
     </html>
   );

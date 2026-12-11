@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { translations } from "@/dictionaries";
+import { withBasePath } from "@/lib/base-path";
 import { 
   Car, 
   Truck, 
@@ -68,7 +69,7 @@ const DEFAULT_VEHICLES: Vehicle[] = [
 
   // Carica veicoli dal backend se disponibile
   useEffect(() => {
-    fetch("/api/vehicles")
+    fetch(withBasePath("/api/vehicles"))
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data && Array.isArray(data) && data.length > 0) {
@@ -116,7 +117,7 @@ const DEFAULT_VEHICLES: Vehicle[] = [
       };
       setVehicles([...vehicles, newV]);
       // Sincronizza DB
-      fetch("/api/vehicles", {
+      fetch(withBasePath("/api/vehicles"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newV),
@@ -129,7 +130,7 @@ const DEFAULT_VEHICLES: Vehicle[] = [
       );
       setVehicles(updatedList);
       // Sincronizza DB
-      fetch("/api/vehicles", {
+      fetch(withBasePath("/api/vehicles"), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: editingVehicle.id, name: vehName, plate: vehPlate, type: vehType, km: vehKm, status: vehStatus }),
@@ -147,7 +148,7 @@ const DEFAULT_VEHICLES: Vehicle[] = [
       if (selectedVehicleId === id && filtered.length > 0) {
         setSelectedVehicleId(filtered[0].id);
       }
-      fetch(`/api/vehicles?id=${id}`, { method: "DELETE" }).catch(() => {});
+      fetch(withBasePath(`/api/vehicles?id=${id}`), { method: "DELETE" }).catch(() => {});
     }
   };
 
@@ -159,7 +160,7 @@ const DEFAULT_VEHICLES: Vehicle[] = [
     setSuccessToast(false);
     setCalendarSyncWarning(false);
     try {
-      const response = await fetch("/api/reservations", {
+      const response = await fetch(withBasePath("/api/reservations"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

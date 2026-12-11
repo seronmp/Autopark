@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { BarChart3, BookOpenCheck, CalendarClock, Check, Copy, Download, Gauge, LoaderCircle, Wrench } from "lucide-react";
+import { withBasePath } from "@/lib/base-path";
 
 type Tab = "bookings" | "maintenance" | "logbook" | "reports";
 type Reservation = {
@@ -105,10 +106,10 @@ export default function FleetAdminWorkspace({ lang = "de", initialTab = "booking
     setError("");
     try {
       const [bookingRes, vehicleRes, maintenanceRes, reportRes] = await Promise.all([
-        fetch("/api/reservations", { cache: "no-store" }),
-        fetch("/api/vehicles", { cache: "no-store" }),
-        fetch("/api/maintenance", { cache: "no-store" }),
-        fetch("/api/reports", { cache: "no-store" }),
+        fetch(withBasePath("/api/reservations"), { cache: "no-store" }),
+        fetch(withBasePath("/api/vehicles"), { cache: "no-store" }),
+        fetch(withBasePath("/api/maintenance"), { cache: "no-store" }),
+        fetch(withBasePath("/api/reports"), { cache: "no-store" }),
       ]);
       const [bookingData, vehicleData, maintenanceData, reportData] = await Promise.all([
         bookingRes.json(), vehicleRes.json(), maintenanceRes.json(), reportRes.json(),
@@ -134,7 +135,7 @@ export default function FleetAdminWorkspace({ lang = "de", initialTab = "booking
     setMessage("");
     setError("");
     try {
-      const response = await fetch("/api/reservations", {
+      const response = await fetch(withBasePath("/api/reservations"), {
         method: "PATCH", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, status, endKm: finalKm }),
       });
@@ -155,7 +156,7 @@ export default function FleetAdminWorkspace({ lang = "de", initialTab = "booking
     setError("");
     setMessage("");
     try {
-      const response = await fetch("/api/maintenance", {
+      const response = await fetch(withBasePath("/api/maintenance"), {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(task),
       });
@@ -175,7 +176,7 @@ export default function FleetAdminWorkspace({ lang = "de", initialTab = "booking
     setSaving(true);
     setError("");
     try {
-      const response = await fetch("/api/maintenance", {
+      const response = await fetch(withBasePath("/api/maintenance"), {
         method: "PATCH", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, status: "completed" }),
       });
@@ -193,7 +194,7 @@ export default function FleetAdminWorkspace({ lang = "de", initialTab = "booking
   async function copyCalendarFeedUrl() {
     setError("");
     try {
-      const response = await fetch("/api/calendar/feed-url", { cache: "no-store" });
+      const response = await fetch(withBasePath("/api/calendar/feed-url"), { cache: "no-store" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || t.error);
       setFeedUrl(data.url);

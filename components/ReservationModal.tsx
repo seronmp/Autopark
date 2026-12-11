@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { withBasePath } from "@/lib/base-path";
 
 interface Props {
   resourceId: number;
@@ -22,7 +23,7 @@ export default function ReservationModal({ resourceId, vehicle, lang }: Props) {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/reservations", {
+      const res = await fetch(withBasePath("/api/reservations"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

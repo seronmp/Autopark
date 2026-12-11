@@ -1,11 +1,10 @@
 "use client";
 
 import { CheckCircle2 } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { useWorkspaceLanguage } from "@/lib/use-workspace-language";
 
 export default function WorkspaceStatus() {
-  const pathname = usePathname();
-  const isGerman = pathname.split("/")[1] === "de";
+  const isGerman = useWorkspaceLanguage() === "de";
 
   return (
     <div className="p-4 border-t border-slate-800">

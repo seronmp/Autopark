@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpenCheck, CalendarDays, Clock, Wrench } from "lucide-react";
+import { useWorkspaceLanguage } from "@/lib/use-workspace-language";
 
 export default function SidebarNavigation() {
   const pathname = usePathname();
-  const lang = pathname.split("/")[1] === "de" ? "de" : "it";
+  const lang = useWorkspaceLanguage();
   const labels = lang === "de"
     ? ["Neue Fahrt", "Buchungen", "Wartung", "Fahrtenbuch & Auswertung"]
     : ["Nuovo viaggio", "Prenotazioni", "Manutenzione", "Registro & statistiche"];

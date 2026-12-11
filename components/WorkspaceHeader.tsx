@@ -1,14 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { Suspense, useEffect } from "react";
 import AuthControl from "@/components/AuthControl";
 import ProductTour from "@/components/ProductTour";
+import { useWorkspaceLanguage } from "@/lib/use-workspace-language";
 
-export default function WorkspaceHeader() {
-  const pathname = usePathname();
-  const lang = pathname.split("/")[1] === "de" ? "de" : "it";
-
+function Header({ lang }: { lang: "de" | "it" }) {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
@@ -19,9 +16,19 @@ export default function WorkspaceHeader() {
         {lang === "de" ? "Fuhrparkverwaltung" : "Pannello operatore"}
       </span>
       <div className="flex items-center gap-2 sm:gap-3">
-        <ProductTour />
-        <AuthControl />
+        <ProductTour lang={lang} />
+        <AuthControl lang={lang} />
       </div>
     </header>
   );
+}
+
+function LocalizedHeader() {
+  const lang = useWorkspaceLanguage();
+
+  return <Header lang={lang} />;
+}
+
+export default function WorkspaceHeader() {
+  return <Suspense fallback={<Header lang="it" />}><LocalizedHeader /></Suspense>;
 }

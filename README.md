@@ -10,6 +10,32 @@ Progettato e distribuito tramite l'ecosistema **seron-app**.
 
 ---
 
+## Pubblicazione su seron-app.com
+
+L'app è configurata per `https://www.seron-app.com/autopark`. Su Vercel usare il
+progetto `autopark-bz` e impostare
+`NEXTAUTH_URL=https://www.seron-app.com/autopark/api/auth` e `NEXTAUTH_SECRET`,
+oltre alle altre variabili necessarie all'app. Per il login Microsoft, registrare
+in Microsoft Entra ID l'URI di reindirizzamento
+`https://www.seron-app.com/autopark/api/auth/callback/azure-ad`. Dopo aver
+aggiornato le variabili, eseguire un nuovo deploy.
+
+Il record DNS `www` esistente non va cambiato per aggiungere un percorso.
+Configurare il reverse proxy o il Worker Cloudflare esistente per inoltrare
+`/autopark` e `/autopark/*` a `https://autopark.seron-app.com` su Vercel,
+mantenendo il percorso e la query string. Il proxy deve mantenere l'indirizzo
+pubblico nei redirect verso l'app. Le altre applicazioni su `www` devono
+continuare a essere inoltrate alle rispettive destinazioni. Verificare che il
+record `www` sia proxied da Cloudflare e che Vercel accetti le richieste dal
+proxy.
+
+In locale l'app è disponibile su `http://localhost:3000/autopark`; per testare
+l'autenticazione impostare `NEXTAUTH_URL=http://localhost:3000/autopark/api/auth`.
+Nella pagina di accesso, i pulsanti IT e DE cambiano la lingua e mantengono la
+pagina richiesta dopo l'autenticazione.
+
+---
+
 ## 🚀 Caratteristiche Principali / Key Features
 
 - **Gestione Risorse (Fleet Management):** Auto, furgoni, e-bike e sale riunioni con tracciamento di targhe, km iniziali/attuali e scadenze critiche (*Bollo, Revisione, Tagliando*).
